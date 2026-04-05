@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Екатерина Леонова — Нумеролог | Узнайте свой жизненный код</title>
+<meta name="description" content="Персональные нумерологические консультации с Екатериной Леоновой. Узнайте своё предназначение, разберите паттерны в отношениях и карьере. $150/час.">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #0d0120;
+    --bg2: #130228;
+    --purple: #1a0533;
+    --purple2: #240840;
+    --gold: #c9a84c;
+    --gold2: #e8c56a;
+    --gold3: #f5d980;
+    --white: #ffffff;
+    --gray: #b8a8c8;
+    --light: #d4c4e8;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Georgia', serif;
+    background-color: var(--bg);
+    color: var(--white);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* STARS ANIMATION */
+  .stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: twinkle linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.8; transform: scale(1); }
+  }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 16px 24px;
+    background: linear-gradient(to bottom, rgba(13,1,32,0.95), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-logo {
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: normal;
+  }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0d0120;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 24px 80px;
+    background: radial-gradient(ellipse at 50% 30%, #2a0850 0%, #0d0120 70%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='180' stroke='%23c9a84c' stroke-width='0.5' fill='none' opacity='0.15'/%3E%3Ccircle cx='200' cy='200' r='140' stroke='%23c9a84c' stroke-width='0.5' fill='none' opacity='0.1'/%3E%3Ccircle cx='200' cy='200' r='100' stroke='%23c9a84c' stroke-width='0.5' fill='none' opacity='0.08'/%3E%3C/svg%3E") center center / 600px 600px no-repeat;
+    pointer-events: none;
+    animation: pulse 8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: sans-serif;
+    margin-bottom: 32px;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: normal;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    animation: fadeInUp 0.8s ease 0.2s both;
+  }
+
+  .hero h1 span {
+    color: var(--gold);
+  }
+
+  .hero-name {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--gray);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    font-family: sans-serif;
+    animation: fadeInUp 0.8s ease 0.3s both;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--light);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    animation: fadeInUp 0.8s ease 0.4s both;
+  }
+
+  .hero-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0d0120;
+    padding: 18px 44px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    animation: fadeInUp 0.8s ease 0.5s both;
+  }
+
+  .hero-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.5);
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 64px;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.8s ease 0.7s both;
+  }
+
+  .hero-stat {
+    text-align: center;
+  }
+
+  .hero-stat-num {
+    font-size: 2rem;
+    color: var(--gold);
+    font-weight: normal;
+    display: block;
+  }
+
+  .hero-stat-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    font-family: sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* DIVIDER */
+  .divider {
+    text-align: center;
+    padding: 16px 0;
+  }
+
+  .divider::before {
+    content: '✦ ✦ ✦';
+    color: var(--gold);
+    letter-spacing: 12px;
+    opacity: 0.6;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .section-label {
+    display: inline-block;
+    color: var(--gold);
+    font-family: sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: normal;
+    line-height: 1.3;
+    color: var(--white);
+  }
+
+  .section-title span {
+    color: var(--gold);
+  }
+
+  .section-subtitle {
+    font-size: 1.05rem;
+    color: var(--light);
+    max-width: 560px;
+    margin: 16px auto 0;
+  }
+
+  /* ABOUT NUMEROLOGY */
+  .about {
+    padding: 100px 0;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--purple2) 100%);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .about-image {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2a0850, #1a0533);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    border: 1px solid rgba(201,168,76,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 60% 40%, rgba(201,168,76,0.15), transparent 70%);
+  }
+
+  .about-text h3 {
+    font-size: 1.8rem;
+    font-weight: normal;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .about-text p {
+    color: var(--light);
+    margin-bottom: 16px;
+    font-size: 1rem;
+  }
+
+  .about-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .about-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--light);
+  }
+
+  .about-feature-icon {
+    color: var(--gold);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* FOR WHOM */
+  .for-whom {
+    padding: 100px 0;
+    background: var(--bg);
+  }
+
+  .avatars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 60px;
+  }
+
+  .avatar-card {
+    background: linear-gradient(135deg, var(--purple2), var(--purple));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    padding: 40px 28px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .avatar-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,168,76,0.5);
+  }
+
+  .avatar-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .avatar-title {
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: normal;
+  }
+
+  .avatar-age {
+    font-size: 0.8rem;
+    color: var(--gray);
+    font-family: sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .avatar-desc {
+    color: var(--light);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  /* RESULTS */
+  .results {
+    padding: 100px 0;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--purple2) 100%);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .result-item {
+    background: rgba(201,168,76,0.05);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 8px;
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: background 0.3s;
+  }
+
+  .result-item:hover {
+    background: rgba(201,168,76,0.1);
+  }
+
+  .result-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .result-text h4 {
+    color: var(--gold);
+    font-size: 1rem;
+    font-weight: normal;
+    margin-bottom: 6px;
+  }
+
+  .result-text p {
+    color: var(--gray);
+    font-size: 0.9rem;
+  }
+
+  /* HOW IT WORKS */
+  .how {
+    padding: 100px 0;
+    background: var(--bg);
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-top: 60px;
+    position: relative;
+  }
+
+  .steps-grid::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    left: 15%;
+    right: 15%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0.4;
+  }
+
+  .step-card {
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .step-num {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0d0120;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-family: sans-serif;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-title {
+    font-size: 1.2rem;
+    color: var(--white);
+    font-weight: normal;
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    color: var(--light);
+    font-size: 0.95rem;
+  }
+
+  /* REVIEWS */
+  .reviews {
+    padding: 100px 0;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--purple2) 100%);
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .review-card {
+    background: linear-gradient(135deg, var(--purple2), var(--purple));
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 12px;
+    padding: 32px 24px;
+    transition: border-color 0.3s;
+  }
+
+  .review-card:hover {
+    border-color: rgba(201,168,76,0.4);
+  }
+
+  .review-stars {
+    color: var(--gold);
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .review-text {
+    color: var(--light);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .review-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .review-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .review-name {
+    color: var(--white);
+    font-size: 0.9rem;
+    font-family: sans-serif;
+  }
+
+  .review-city {
+    color: var(--gray);
+    font-size: 0.8rem;
+    font-family: sans-serif;
+  }
+
+  /* PRICING */
+  .pricing {
+    padding: 100px 0;
+    background: var(--bg);
+  }
+
+  .pricing-card {
+    max-width: 680px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #1e0840 0%, #0f0225 100%);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 16px;
+    padding: 60px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pricing-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(201,168,76,0.08), transparent 60%);
+    pointer-events: none;
+  }
+
+  .pricing-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0d0120;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-family: sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .pricing-name {
+    font-size: 1.8rem;
+    color: var(--white);
+    font-weight: normal;
+    margin-bottom: 8px;
+  }
+
+  .pricing-price {
+    font-size: 4rem;
+    color: var(--gold);
+    font-weight: normal;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .pricing-price span {
+    font-size: 1.5rem;
+    vertical-align: super;
+    font-size: 2rem;
+  }
+
+  .pricing-per {
+    color: var(--gray);
+    font-family: sans-serif;
+    font-size: 0.9rem;
+    margin-bottom: 40px;
+  }
+
+  .pricing-list {
+    list-style: none;
+    text-align: left;
+    margin-bottom: 40px;
+  }
+
+  .pricing-list li {
+    padding: 10px 0;
+    color: var(--light);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.95rem;
+  }
+
+  .pricing-list li:last-child {
+    border-bottom: none;
+  }
+
+  .pricing-list-icon {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .pricing-bonus {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .pricing-bonus-title {
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-family: sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pricing-bonus-list {
+    list-style: none;
+    color: var(--light);
+    font-size: 0.9rem;
+  }
+
+  .pricing-bonus-list li {
+    padding: 4px 0;
+  }
+
+  .pricing-btn {
+    display: block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0d0120;
+    padding: 18px 40px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    margin-bottom: 16px;
+  }
+
+  .pricing-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+  }
+
+  .pricing-guarantee {
+    color: var(--gray);
+    font-size: 0.85rem;
+    font-family: sans-serif;
+  }
+
+  .pricing-value {
+    color: var(--gray);
+    text-decoration: line-through;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    font-family: sans-serif;
+  }
+
+  /* FAQ */
+  .faq {
+    padding: 100px 0;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--purple2) 100%);
+  }
+
+  .faq-list {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    padding: 24px 0;
+  }
+
+  .faq-question {
+    font-size: 1.05rem;
+    color: var(--white);
+    margin-bottom: 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    font-family: sans-serif;
+    font-weight: 600;
+  }
+
+  .faq-question::after {
+    content: '✦';
+    color: var(--gold);
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    margin-top: 4px;
+  }
+
+  .faq-answer {
+    color: var(--light);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  /* FORM */
+  .form-section {
+    padding: 100px 0;
+    background: var(--bg);
+  }
+
+  .form-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #1e0840 0%, #0f0225 100%);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    padding: 60px 48px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    color: var(--gold);
+    font-family: sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    padding: 14px 16px;
+    color: var(--white);
+    font-size: 1rem;
+    font-family: sans-serif;
+    transition: border-color 0.3s;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .form-input::placeholder {
+    color: var(--gray);
+  }
+
+  .form-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0d0120;
+    padding: 18px;
+    border: none;
+    border-radius: 4px;
+    font-family: sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+
+  .form-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+  }
+
+  .form-note {
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.8rem;
+    font-family: sans-serif;
+    margin-top: 16px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 60px 0 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .footer-brand h3 {
+    color: var(--gold);
+    font-size: 1.3rem;
+    font-weight: normal;
+    margin-bottom: 12px;
+  }
+
+  .footer-brand p {
+    color: var(--gray);
+    font-size: 0.9rem;
+    max-width: 280px;
+    line-height: 1.7;
+  }
+
+  .footer-col h4 {
+    color: var(--white);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: sans-serif;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-family: sans-serif;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: var(--gold);
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    color: var(--gray);
+    font-size: 0.8rem;
+    font-family: sans-serif;
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 20px;
+  }
+
+  .footer-socials a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-family: sans-serif;
+    transition: color 0.2s;
+  }
+
+  .footer-socials a:hover {
+    color: var(--gold);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav {
+      padding: 12px 16px;
+    }
+
+    .nav-logo {
+      font-size: 0.9rem;
+    }
+
+    .nav-cta {
+      padding: 8px 14px;
+      font-size: 0.75rem;
+    }
+
+    .hero {
+      padding: 100px 16px 60px;
+    }
+
+    .hero-stats {
+      gap: 32px;
+    }
+
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .about-image {
+      max-width: 280px;
+      margin: 0 auto;
+      font-size: 3rem;
+    }
+
+    .avatars-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .results-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .steps-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .steps-grid::before {
+      display: none;
+    }
+
+    .reviews-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pricing-card {
+      padding: 40px 24px;
+    }
+
+    .form-wrapper {
+      padding: 40px 24px;
+    }
+
+    .footer-inner {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pricing-price {
+      font-size: 3rem;
+    }
+
+    section {
+      padding: 60px 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- STARS -->
+<div class="stars" id="stars"></div>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">Екатерина Леонова</div>
+  <a href="#form" class="nav-cta">Записаться</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">✦ Нумерология · 10 лет практики · 1000+ сессий</div>
+    <p class="hero-name">Екатерина Леонова</p>
+    <h1>Узнайте свой<br><span>жизненный код</span></h1>
+    <p class="hero-sub">Персональная нумерологическая консультация — ясность о предназначении, отношениях и карьере за 60 минут</p>
+    <a href="#form" class="hero-btn">✦ Записаться на консультацию</a>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">1000+</span>
+        <span class="hero-stat-label">Консультаций</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">10</span>
+        <span class="hero-stat-label">Лет практики</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">$150</span>
+        <span class="hero-stat-label">За 60 минут</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT NUMEROLOGY -->
+<section class="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-image fade-in">
+        🔢
+      </div>
+      <div class="about-text fade-in">
+        <h3>Что такое нумерология — и зачем это вам?</h3>
+        <p>Нумерология — это не гадание и не предсказание будущего. Это система описания личности через математику дат рождения.</p>
+        <p>Ваша дата рождения — точка входа в жизнь с определённым набором талантов, паттернов и жизненных уроков. Числа помогают увидеть вашу внутреннюю структуру — туда, куда не всегда добираются психолог, коуч или самоанализ.</p>
+        <div class="about-features">
+          <div class="about-feature">
+            <span class="about-feature-icon">✦</span>
+            <span>Понять своё природное предназначение и таланты</span>
+          </div>
+          <div class="about-feature">
+            <span class="about-feature-icon">✦</span>
+            <span>Увидеть повторяющиеся паттерны в отношениях и карьере</span>
+          </div>
+          <div class="about-feature">
+            <span class="about-feature-icon">✦</span>
+            <span>Принять важное решение из ясности, а не из страха</span>
+          </div>
+          <div class="about-feature">
+            <span class="about-feature-icon">✦</span>
+            <span>Перестать сравнивать себя с другими и начать жить своим путём</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR WHOM -->
+<section class="for-whom">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Кому подходит</div>
+      <h2 class="section-title">Три истории, которые<br>вы, возможно, <span>узнаете</span></h2>
+    </div>
+    <div class="avatars-grid">
+      <div class="avatar-card fade-in">
+        <span class="avatar-icon">🌿</span>
+        <div class="avatar-age">28–34 года</div>
+        <h3 class="avatar-title">Марина</h3>
+        <p class="avatar-desc">Успешный менеджер, снаружи всё хорошо. Внутри — ощущение что живёт чужую жизнь и теряет время. Ищет разрешение на перемены.</p>
+      </div>
+      <div class="avatar-card fade-in">
+        <span class="avatar-icon">🌍</span>
+        <div class="avatar-age">35–42 года</div>
+        <h3 class="avatar-title">Анна</h3>
+        <p class="avatar-desc">Переехала в другую страну или прошла через развод. Потеряла ориентиры. Ищет направление для нового старта и понимания себя.</p>
+      </div>
+      <div class="avatar-card fade-in">
+        <span class="avatar-icon">💫</span>
+        <div class="avatar-age">29–38 лет</div>
+        <h3 class="avatar-title">Юлия</h3>
+        <p class="avatar-desc">Замечает что одни и те же ситуации повторяются — в отношениях, в работе, с деньгами. Хочет понять паттерн и наконец выйти из него.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Результаты</div>
+      <h2 class="section-title">Что вы получите<br>после <span>консультации</span></h2>
+      <p class="section-subtitle">Не абстрактные рекомендации — конкретная карта вашей личности и ответ на главный вопрос</p>
+    </div>
+    <div class="results-grid fade-in">
+      <div class="result-item">
+        <span class="result-icon">🗝️</span>
+        <div class="result-text">
+          <h4>Ясность о предназначении</h4>
+          <p>Поймёте свои природные таланты и направления, где вы раскрываетесь максимально</p>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">🔄</span>
+        <div class="result-text">
+          <h4>Понимание паттернов</h4>
+          <p>Увидите почему одни и те же ситуации повторяются — и как это изменить</p>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">💼</span>
+        <div class="result-text">
+          <h4>Ответ по карьере</h4>
+          <p>Конкретное направление для профессионального роста исходя из вашей природы</p>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">💑</span>
+        <div class="result-text">
+          <h4>Ясность в отношениях</h4>
+          <p>Понимание вашего урока в отношениях и почему вы привлекаете определённых людей</p>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">📅</span>
+        <div class="result-text">
+          <h4>Карта на год</h4>
+          <p>Персональный прогноз на 12 месяцев — что сейчас время начинать, что — строить, что — завершать</p>
+        </div>
+      </div>
+      <div class="result-item">
+        <span class="result-icon">🧭</span>
+        <div class="result-text">
+          <h4>Внутренняя опора</h4>
+          <p>Перестанете сравнивать себя с другими — поймёте, что у вас другой путь, и это нормально</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Процесс</div>
+      <h2 class="section-title">Как проходит<br><span>консультация</span></h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card fade-in">
+        <div class="step-num">1</div>
+        <h3 class="step-title">Подготовка</h3>
+        <p class="step-desc">После записи я провожу 3 часа, строя вашу полную нумерологическую карту. К моменту встречи я уже знаю о вас то, что вы ещё не рассказывали.</p>
+      </div>
+      <div class="step-card fade-in">
+        <div class="step-num">2</div>
+        <h3 class="step-title">Сессия</h3>
+        <p class="step-desc">60 минут онлайн (Zoom / WhatsApp). Разбор карты, работа с вашим главным вопросом, ответы на то, что давно не давало покоя.</p>
+      </div>
+      <div class="step-card fade-in">
+        <div class="step-num">3</div>
+        <h3 class="step-title">Ясность и план</h3>
+        <p class="step-desc">Вы уходите с PDF-картой, аудиозаписью сессии и конкретными рекомендациями на ближайшие 12 месяцев.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Отзывы</div>
+      <h2 class="section-title">Что говорят<br><span>клиенты</span></h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card fade-in">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Пришла скептиком — уговорила подруга. На 10-й минуте поняла: откуда она это знает? Я никому не рассказывала. Ушла с планом на год. Через 3 месяца — новая работа и первые нормальные отношения."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#2a0850,#c9a84c)">🌸</div>
+          <div>
+            <div class="review-name">Марина К.</div>
+            <div class="review-city">Москва · 36 лет</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-in">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Я предприниматель и очень скептична. Пришла из любопытства. Ушла с ответом на вопрос о партнёрстве, который мучил полгода. Числа сказали то, что я чувствовала, но боялась признать."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#0f3460,#c9a84c)">💎</div>
+          <div>
+            <div class="review-name">Анна Р.</div>
+            <div class="review-city">Дубай · 41 год</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-in">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"После консультации перестала сравнивать себя с другими. Поняла, что у меня другой путь — не хуже, просто другой. Это освобождает. Наконец могу принимать решения из себя, а не из чужих ожиданий."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#1a0533,#e8c56a)">⭐</div>
+          <div>
+            <div class="review-name">Юлия В.</div>
+            <div class="review-city">Берлин · 29 лет</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-in">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Екатерина объяснила почему я всегда выбираю одинаковых мужчин. Это было откровение. Не просто описание — конкретный механизм. Теперь вижу паттерн и могу его остановить."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#3d0f5f,#c9a84c)">🔮</div>
+          <div>
+            <div class="review-name">Светлана Т.</div>
+            <div class="review-city">Санкт-Петербург · 34 года</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-in">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Переехала в другую страну и потеряла себя. Екатерина помогла найти направление. Через 4 месяца запустила своё дело. 50 клиентов. Впервые за годы чувствую, что живу свою жизнь."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#0d2137,#c9a84c)">🌙</div>
+          <div>
+            <div class="review-name">Елена М.</div>
+            <div class="review-city">Амстердам · 38 лет</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card fade-in">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Удивительно точное попадание в мою ситуацию. Екатерина описала мой финансовый паттерн — почему деньги приходят рывками. Теперь я работаю со своей природой, а не против неё."</p>
+        <div class="review-author">
+          <div class="review-avatar" style="background:linear-gradient(135deg,#1e0840,#c9a84c)">✨</div>
+          <div>
+            <div class="review-name">Наталья О.</div>
+            <div class="review-city">Тель-Авив · 43 года</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Инвестиция</div>
+      <h2 class="section-title">Сессия<br><span>«Карта Жизни»</span></h2>
+    </div>
+    <div class="pricing-card fade-in">
+      <div class="pricing-badge">Осталось 3 места в этом месяце</div>
+      <h3 class="pricing-name">Персональная нумерологическая сессия</h3>
+      <div class="pricing-value">Полная ценность пакета: $539</div>
+      <div class="pricing-price"><span>$</span>150</div>
+      <div class="pricing-per">60 минут · онлайн · Zoom / WhatsApp</div>
+      <ul class="pricing-list">
+        <li><span class="pricing-list-icon">✦</span>3 часа подготовки — полный расчёт вашей карты</li>
+        <li><span class="pricing-list-icon">✦</span>60 минут живой работы с вашим главным вопросом</li>
+        <li><span class="pricing-list-icon">✦</span>PDF-карта вашей личности на 12 страниц</li>
+        <li><span class="pricing-list-icon">✦</span>Аудиозапись полной сессии</li>
+        <li><span class="pricing-list-icon">✦</span>Персональная карта на ближайшие 12 месяцев</li>
+      </ul>
+      <div class="pricing-bonus">
+        <div class="pricing-bonus-title">🎁 Бонусы на $225 в подарок</div>
+        <ul class="pricing-bonus-list">
+          <li>✦ Аффирмации под ваш нумерологический код ($37)</li>
+          <li>✦ Гайд «Благоприятные числа» ($27)</li>
+          <li>✦ Анализ совместимости с 1 человеком ($67)</li>
+          <li>✦ Follow-up сессия через 30 дней — 15 мин ($37)</li>
+          <li>✦ 3 месяца в закрытом клубе «Код» ($57)</li>
+        </ul>
+      </div>
+      <a href="#form" class="pricing-btn">✦ Записаться на консультацию</a>
+      <p class="pricing-guarantee">🛡️ Гарантия возврата в течение 48 часов — если не совпало</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Вопросы</div>
+      <h2 class="section-title">Часто<br><span>спрашивают</span></h2>
+    </div>
+    <div class="faq-list fade-in">
+      <div class="faq-item">
+        <div class="faq-question">Это не наука. Почему я должна доверять числам?</div>
+        <p class="faq-answer">Не должны. Просто проверьте. Числа — это язык описания паттернов. Если описание совпадёт с вашей реальностью — у вас появится инструмент. Если нет — гарантия возврата в течение 48 часов.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Чем вы отличаетесь от других нумерологов?</div>
+        <p class="faq-answer">Я не предсказываю и не рассказываю общие описания. Я работаю с конкретным запросом — карьера, отношения, решение. 10 лет практики, 1000+ консультаций. Каждая сессия — 3 часа подготовки до встречи.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Что если числа скажут что-то плохое?</div>
+        <p class="faq-answer">В нумерологии нет плохих чисел. Есть таланты и уроки. Я не говорю о «плохой судьбе» — такого понятия нет в моей системе. Каждое число — это набор возможностей и вызовов.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Как проходит консультация технически?</div>
+        <p class="faq-answer">Онлайн — Zoom или WhatsApp. Вам нужна только ваша точная дата рождения и один главный вопрос для разбора. После оплаты я пришлю варианты дат для встречи.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Я уже пробовала астрологию — не помогло. Это то же самое?</div>
+        <p class="faq-answer">Нет. Астрология изучает влияние планет. Нумерология описывает вашу внутреннюю структуру через математику дат. Разные языки, разные инсайты. Многие клиенты, у которых не зашла астрология, находят ответы в нумерологии.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Почему только 8 мест в месяц?</div>
+        <p class="faq-answer">Каждая консультация требует 3 часов подготовки. Я принципиально не делаю конвейер — хочу быть полностью в каждой сессии. Это ограничение качества, а не маркетинговый приём.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="form-section" id="form">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Запись</div>
+      <h2 class="section-title">Записаться на<br><span>консультацию</span></h2>
+      <p class="section-subtitle">Заполните форму — я отвечу в течение 24 часов и предложу варианты дат</p>
+    </div>
+    <div class="form-wrapper fade-in">
+      <div class="form-group">
+        <label class="form-label">Ваше имя</label>
+        <input type="text" class="form-input" placeholder="Как вас зовут?">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Телефон / WhatsApp</label>
+        <input type="tel" class="form-input" placeholder="+7 (999) 000-00-00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Дата рождения</label>
+        <input type="date" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ваш главный вопрос</label>
+        <input type="text" class="form-input" placeholder="Карьера / отношения / решение / другое...">
+      </div>
+      <button class="form-btn">✦ Записаться на консультацию — $150</button>
+      <p class="form-note">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.<br>Ответ в течение 24 часов.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>Екатерина Леонова</h3>
+        <p>Нумеролог. 10 лет практики. 1000+ консультаций. Помогаю найти ясность через математику вашей даты рождения.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Навигация</h4>
+        <ul class="footer-links">
+          <li><a href="#form">Записаться</a></li>
+          <li><a href="#reviews">Отзывы</a></li>
+          <li><a href="#faq">Вопросы</a></li>
+          <li><a href="#pricing">Цены</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Контакты</h4>
+        <ul class="footer-links">
+          <li><a href="https://instagram.com/leonova.numerolog">📸 Instagram</a></li>
+          <li><a href="https://t.me/leonova_numerolog">✈️ Telegram</a></li>
+          <li><a href="mailto:hello@leonova-numerolog.com">📧 Email</a></li>
+          <li><a href="https://wa.me/79999999999">💬 WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Екатерина Леонова. Все права защищены.</span>
+      <div class="footer-socials">
+        <a href="#">Instagram</a>
+        <a href="#">Telegram</a>
+        <a href="#">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Generate stars
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const size = Math.random() * 3 + 1;
+    star.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      animation-duration: ${Math.random() * 4 + 2}s;
+      animation-delay: ${Math.random() * 4}s;
+    `;
+    starsContainer.appendChild(star);
+  }
+
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Smooth scroll for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
