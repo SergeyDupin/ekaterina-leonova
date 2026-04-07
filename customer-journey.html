@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaceScanner Bot — Customer Journey</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+  #canvas-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+  }
+  #canvas-container:active { cursor: grabbing; }
+  canvas { display: block; }
+
+  /* LEGEND */
+  #legend {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(22, 27, 34, 0.95);
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 14px 18px;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  #legend h3 { font-size: 12px; color: #8b949e; margin-bottom: 10px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+  /* POPUP */
+  #popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 480px;
+    width: 90%;
+    z-index: 200;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  #popup-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #30363d;
+  }
+  #popup-body {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #c9d1d9;
+    max-height: 320px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  #popup-body::-webkit-scrollbar { width: 4px; }
+  #popup-body::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+  #popup-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: none; border: none;
+    color: #8b949e; font-size: 20px;
+    cursor: pointer; line-height: 1;
+    transition: color 0.15s;
+  }
+  #popup-close:hover { color: #e6edf3; }
+  #overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 150;
+  }
+
+  /* CONTROLS */
+  #controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+  }
+  .ctrl-btn {
+    width: 36px; height: 36px;
+    background: rgba(22,27,34,0.9);
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: #e6edf3;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+    backdrop-filter: blur(8px);
+  }
+  .ctrl-btn:hover { background: rgba(48,54,61,0.9); }
+
+  #title-bar {
+    position: fixed;
+    top: 20px; left: 20px;
+    z-index: 100;
+  }
+  #title-bar h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255,215,0,0.3);
+  }
+  #title-bar p { font-size: 12px; color: #8b949e; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div id="title-bar">
+  <h1>FaceScanner Bot</h1>
+  <p>Customer Journey Mind Map — кликни на узел</p>
+</div>
+
+<div id="controls">
+  <button class="ctrl-btn" id="btn-zoom-in">+</button>
+  <button class="ctrl-btn" id="btn-zoom-out">−</button>
+  <button class="ctrl-btn" id="btn-reset" title="Сброс">⌂</button>
+</div>
+
+<div id="legend">
+  <h3>Легенда</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#a855f7"></div>Онбординг</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Анализ</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#eab308"></div>Монетизация</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Retention (CastDev)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Реактивация</div>
+</div>
+
+<div id="overlay"></div>
+<div id="popup">
+  <button id="popup-close">×</button>
+  <div id="popup-title"></div>
+  <div id="popup-body"></div>
+</div>
+
+<div id="canvas-container">
+  <canvas id="mindmap"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById('mindmap');
+const ctx = canvas.getContext('2d');
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const COLORS = {
+  center:  '#ffd700',
+  purple:  '#a855f7',
+  blue:    '#3b82f6',
+  yellow:  '#eab308',
+  green:   '#22c55e',
+  red:     '#ef4444',
+};
+
+const nodes = [
+  // CENTER
+  {
+    id: 'center', x: 0, y: 0, r: 54, color: COLORS.center,
+    label: 'FaceScanner\nBot',
+    title: 'FaceScanner Bot',
+    body: 'AI-бот для анализа характера по лицу.\nОснован на методике Сергея Дюпина — эксперта по физиогномике.\n\nТри языка: RU / EN / ID',
+    textColor: '#0d1117', fontSize: 15, bold: true,
+  },
+
+  // ── ВЕТКА 1: ОНБОРДИНГ (фиолетовый) ──
+  {
+    id: 'onboard', x: -420, y: -260, r: 42, color: COLORS.purple,
+    label: '1. Онбординг',
+    title: '1. Онбординг (/start)',
+    body: 'Первое сообщение:\n\n"Привет! 👋\n\nЯ — Face Scanner AI 🔮\n\nAI бот обучен на знаниях Сергея Дюпина — эксперта по физиогномике.\n\nЯ помогу тебе понять себя и других людей через анализ черт лица.\n\n1️⃣ Отправь своё фото — получи разбор личности\n2️⃣ Ответь на несколько вопросов\n3️⃣ Получи персональные рекомендации\n\nУзнай свои сильные стороны и как применить их в жизни!"\n\nКнопки: Разбор себя | Мой баланс | Пригласить друга | Подписка $9 | Базовый курс $100 | Консультация | Разборы от $1 | Видео',
+    textColor: '#fff',
+  },
+  {
+    id: 'start_new', x: -600, y: -350, r: 32, color: COLORS.purple,
+    label: 'Новый\nпользователь',
+    title: 'Новый пользователь',
+    body: 'Создаётся запись в БД.\nПолучает 3 бесплатных разбора.\nЕсли пришёл по реферальной ссылке — реферер уведомляется:\n\n"🎉 По вашей ссылке зарегистрировался новый пользователь!\n👤 @username\n💡 Когда они сделают первый анализ — вы получите +1 бесплатный разбор!"',
+    textColor: '#fff',
+  },
+  {
+    id: 'start_ref', x: -620, y: -250, r: 32, color: COLORS.purple,
+    label: 'Реферальный\n/start',
+    title: 'Реферальный /start',
+    body: 'Пользователь переходит по ссылке ?start=REF123.\n\nПосле первого анализа реферер получает +1 бонусный анализ:\n\n"🎁 Ваш реферал сделал первый анализ!\n✅ +1 бонусный анализ добавлен к вашему балансу!"',
+    textColor: '#fff',
+  },
+  {
+    id: 'start_webinar', x: -580, y: -140, r: 32, color: COLORS.purple,
+    label: 'Возврат с\nвебинара',
+    title: 'Deep link: webinar_return',
+    body: '"🎉 Добро пожаловать обратно!\n\nСпасибо, что посмотрели вебинар! Теперь вы можете применить знания на практике:\n\n🎯 Сделать разбор себя\n👥 Проанализировать других\n💎 Оформить подписку"',
+    textColor: '#fff',
+  },
+
+  // ── ВЕТКА 2: АНАЛИЗ (синий) ──
+  {
+    id: 'analysis', x: -100, y: -430, r: 42, color: COLORS.blue,
+    label: '2. Анализ',
+    title: '2. Анализ лица',
+    body: 'Двухшаговый процесс:\n1. Выбор типа разбора (себя / другой человек)\n2. Загрузка фото → Gemini AI → результат\n\nАнализ через Gemini 2.5 Flash.',
+    textColor: '#fff',
+  },
+  {
+    id: 'analyze_self', x: -230, y: -530, r: 30, color: COLORS.blue,
+    label: 'Разбор\nсебя',
+    title: 'Разбор себя (бесплатный)',
+    body: 'Бот спрашивает: "Загрузи своё фото"\n\nОтвечает текстом анализа характера.\nПосле — предлагает оценить: 👍 / 👎\n\nПосле оценки: предложение CastDev или разбора другого человека.',
+    textColor: '#fff',
+  },
+  {
+    id: 'analyze_other', x: -50, y: -560, r: 30, color: COLORS.blue,
+    label: 'Разбор\nдругого',
+    title: 'Разбор другого человека',
+    body: '1. Вопрос: "Какая цель разбора?"\n   • 💑 Отношения\n   • 💼 Найм\n   • 🤝 Партнёрство\n\n2. Загрузи фото человека\n\nАнализ с учётом цели + сравнение с разбором себя.',
+    textColor: '#fff',
+  },
+  {
+    id: 'photo_processing', x: 130, y: -500, r: 30, color: COLORS.blue,
+    label: 'Обработка\nфото',
+    title: 'Обработка и результат',
+    body: 'Бот: "⏳ Анализирую лицо..."\n\nGemini AI обрабатывает фото (~15–30 сек).\n\nРезультат: развёрнутый текст с характеристикой личности.\n\nЗатем запрос оценки:\n"Понравился разбор? 👍 / 👎"',
+    textColor: '#fff',
+  },
+  {
+    id: 'after_self', x: 200, y: -400, r: 30, color: COLORS.blue,
+    label: 'После разбора\nсебя',
+    title: 'После разбора себя',
+    body: 'Кнопки после оценки:\n• 🔍 Получить персональные рекомендации → CastDev\n• 👨‍💼 Личная консультация\n• 📅 Подписка\n• 🔍 Разборы — от $1\n\nЧерез 5 минут автоматически:\n"🧠 Интересный факт о твоём разборе... Пройди короткий опрос и получи персональный разбор"',
+    textColor: '#fff',
+  },
+  {
+    id: 'after_other', x: 270, y: -290, r: 30, color: COLORS.blue,
+    label: 'После разбора\nдругого',
+    title: 'После разбора другого',
+    body: 'Если доступна совместимость:\n"💫 Анализирую совместимость..."\n\nРезультат совместимости + кнопки:\n• 👨‍💼 Личная консультация\n• 🔍 Разборы — от $1\n• 👥 Ссылка для друзей\n• 🎓 Базовый курс',
+    textColor: '#fff',
+  },
+
+  // ── ВЕТКА 3: МОНЕТИЗАЦИЯ (жёлтый) ──
+  {
+    id: 'monetization', x: 380, y: -100, r: 42, color: COLORS.yellow,
+    label: '3. Монетизация',
+    title: '3. Монетизация',
+    body: 'Каталог товаров:\n• 🔍 1 разбор — $1 / 90 ₽ / 50 ⭐\n• 📦 5 разборов — $4 / 360 ₽ / 150 ⭐\n• 📦 10 разборов — $7 / 630 ₽ / 250 ⭐\n• 📅 Подписка на месяц — $9 / 810 ₽ / 1250 ⭐\n• 📚 Базовый курс — $100 / 9000 ₽ / 5000 ⭐\n\nОплата: карта РФ (ЮКасса) или Telegram Stars',
+    textColor: '#0d1117',
+  },
+  {
+    id: 'payment_catalog', x: 530, y: -200, r: 30, color: COLORS.yellow,
+    label: 'Каталог\nоплаты',
+    title: 'Каталог оплаты (шаг 1)',
+    body: '"🛒 ВЫБЕРИТЕ ЧТО КУПИТЬ\n\nЦены указаны в рублях и долларах:"\n\n• 🔍 1 разбор — $1 / 90 ₽\n• 📦 5 разборов — $4 / 360 ₽\n• 📦 10 разборов — $7 / 630 ₽\n• 📅 Подписка на месяц — $9 / 810 ₽\n• 📚 Базовый курс — $100 / 9000 ₽',
+    textColor: '#0d1117',
+  },
+  {
+    id: 'payment_method', x: 590, y: -80, r: 30, color: COLORS.yellow,
+    label: 'Выбор\nоплаты',
+    title: 'Выбор способа оплаты (шаг 2)',
+    body: 'Пользователь выбирает товар → Шаг 2:\n\n"[Название товара]\n\n📝 Описание\n💰 Цена: $X / Y ₽\n\nВыберите способ оплаты:"\n\n• 💳 Оплатить картой РФ — Y ₽\n• ⭐ Оплатить Stars — Z ⭐',
+    textColor: '#0d1117',
+  },
+  {
+    id: 'subscription', x: 560, y: 60, r: 30, color: COLORS.yellow,
+    label: 'Подписка\n$9/мес',
+    title: 'Подписка на месяц — $9 / 810 ₽',
+    body: '"📅 ПОДПИСКА НА МЕСЯЦ\n\n🎯 Что входит:\n• 10 разборов в месяц\n• Рекомендации по взаимодействию\n• Статьи и видео по чтению характера\n• Доступ в закрытое сообщество\n\n💰 Стоимость: 1250 ⭐ (~$25)\n🔄 Автопродление: каждый месяц\n⏰ Срок: 30 дней"',
+    textColor: '#0d1117',
+  },
+  {
+    id: 'course', x: 480, y: 160, r: 30, color: COLORS.yellow,
+    label: 'Базовый\nкурс $100',
+    title: 'Базовый курс — $100 / 9000 ₽',
+    body: '"🎓 БАЗОВЫЙ КУРС\n«Чтение характера по лицу»\n\n📚 Что входит:\n• Основы физиогномики\n• Анализ глаз и бровей\n• Что говорят нос и губы\n• Форма лица и характер\n• Практические упражнения\n• Секреты экспертов\n\n💰 Стоимость: 1950 ⭐ (~$39)\n🎁 Бонус: Доступ к закрытому каналу навсегда!"',
+    textColor: '#0d1117',
+  },
+  {
+    id: 'consultation', x: 400, y: 240, r: 30, color: COLORS.yellow,
+    label: 'Консультация\n$50',
+    title: 'Личная консультация — $50 / 4500 ₽',
+    body: 'Персональный разбор с Сергеем Дюпиным.\n\n30 минут лично с экспертом:\n— разбор конкретной ситуации\n— слепые зоны\n— конкретные шаги\n\nПосле нажатия "Записаться" — уведомление уходит администратору.\nКлиент получает подтверждение бронирования.',
+    textColor: '#0d1117',
+  },
+
+  // ── ВЕТКА 4: CASTDEV / RETENTION (зелёный) ──
+  {
+    id: 'castdev', x: 200, y: 310, r: 42, color: COLORS.green,
+    label: '4. CastDev\nRetention',
+    title: '4. CastDev — Персональные рекомендации',
+    body: 'CastDev — опросник из 8 вопросов.\nЗапускается после первого анализа себя.\n\nВводное сообщение:\n"Я могу не просто описать твой характер, а показать, как он влияет на жизнь, деньги и людей.\n\nОтветь на несколько вопросов — это займёт ~1–2 минуты."',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q1', x: 100, y: 440, r: 26, color: COLORS.green,
+    label: 'Q1: Приоритет',
+    title: 'Q1: Что для тебя важнее всего?',
+    body: '"Что для тебя важнее всего прямо сейчас?"\n\n• 💰 Деньги / бизнес\n• ❤️ Отношения\n• 🧠 Понять себя / направление\n• 🚀 Карьера / рост\n• 🎭 Просто интересно',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q2', x: 220, y: 470, r: 26, color: COLORS.green,
+    label: 'Q2: Боль',
+    title: 'Q2: Где чаще всего чувствуешь затык?',
+    body: '"Где ты чаще всего чувствуешь затык?"\n\n• Не понимаю, куда двигаться дальше\n• Повторяю одни и те же ошибки\n• Не получается зарабатывать больше\n• Люди мной манипулируют / не слышат\n• Не могу выбрать правильных людей',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q3', x: 330, y: 430, r: 26, color: COLORS.green,
+    label: 'Q3: Статус',
+    title: 'Q3: Ты сейчас больше…',
+    body: '"Ты сейчас больше…"\n\n• 🚀 Веду свой бизнес\n• 🧩 Совмещаю бизнес и найм\n• 👔 Работаю по найму\n• 🛠 В переходе / поиске\n\n(Если бизнес → Q3.1: стадия бизнеса)',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q4', x: 390, y: 360, r: 26, color: COLORS.green,
+    label: 'Q4: Люди',
+    title: 'Q4: Роль людей',
+    body: '"Какую роль люди играют в твоих текущих проблемах?"\n\n• Это ключевая причина\n• Частично влияет\n• Почти не влияет\n• Пока не задумывался',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q5', x: 80, y: 530, r: 26, color: COLORS.green,
+    label: 'Q5: Опыт',
+    title: 'Q5: Что уже пробовал?',
+    body: '"Ты уже пробовал(а) решать это через:"\n\n• Бизнес-коуч / наставник\n• Обучение / курсы\n• Консалтинг\n• Самостоятельно\n• Ничего из этого',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q6', x: 200, y: 560, r: 26, color: COLORS.green,
+    label: 'Q6: Срочность',
+    title: 'Q6: Насколько важно решить это сейчас?',
+    body: '"Насколько важно решить это в ближайшие 1–3 месяца?"\n\n• 10 — критично\n• 7–9 — очень важно\n• 4–6 — желательно\n• 1–3 — пока не срочно',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q7', x: 320, y: 530, r: 26, color: COLORS.green,
+    label: 'Q7: Формат',
+    title: 'Q7: Какой формат ближе?',
+    body: '"Какой формат тебе ближе?"\n\n• 🎥 Лично с экспертом\n• 🧠 Самостоятельно, по системе\n• 🔍 Разборы и кейсы\n• Пока просто изучаю',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_q8', x: 200, y: 640, r: 26, color: COLORS.green,
+    label: 'Q8: Инвест',
+    title: 'Q8: Готов инвестировать?',
+    body: '"Если увидишь реальную пользу — готов инвестировать в решение?"\n\n• Да\n• Возможно\n• Пока нет',
+    textColor: '#fff',
+  },
+  {
+    id: 'cd_result', x: 50, y: 640, r: 26, color: COLORS.green,
+    label: 'Результат\nCastDev',
+    title: 'Результат CastDev — Персональный анализ',
+    body: 'Gemini генерирует анализ из 3 блоков:\n\n1. КРЮЧОК: главное противоречие — как сильная сторона стала тормозом\n\n2. БЛОКЕР: главная слепая зона, механизм повторения\n\n3. ДЕЙСТВИЯ: 2–3 конкретных шага под тип личности\n\nЗатем умный оффер в зависимости от сегмента:\n• Бизнес + готов → Консультация $50\n• Саморазвитие → Подписка $9\n• Карьера/деньги → Оба варианта\n\nЧерез 3 секунды — оффер консультации с текстом под боль.',
+    textColor: '#fff',
+  },
+
+  // ── ВЕТКА 5: РЕАКТИВАЦИЯ (красный) ──
+  {
+    id: 'reactivation', x: -300, y: 310, r: 42, color: COLORS.red,
+    label: '5. Реактивация',
+    title: '5. Реактивация (автосообщения)',
+    body: 'Автоматические сообщения для неактивных пользователей без подписки.\n\nЗапускаются через планировщик каждые 6 часов.',
+    textColor: '#fff',
+  },
+  {
+    id: 'day1', x: -480, y: 230, r: 28, color: COLORS.red,
+    label: 'День 1',
+    title: 'Реактивация: День 1',
+    body: 'Условие: 1 день неактивности, использовано 2 из 3 бесплатных.\n\n"👋 Привет!\n\nТы делал разбор лица — но остался ещё один бесплатный.\n\nМожешь проанализировать кого угодно: партнёра, коллегу, знакомого.\n\nПросто пришли фото 👇"\n\nКнопки: 🎯 Использовать сейчас | 🔗 Пригласить друга',
+    textColor: '#fff',
+  },
+  {
+    id: 'day7', x: -530, y: 330, r: 28, color: COLORS.red,
+    label: 'День 7',
+    title: 'Реактивация: День 7',
+    body: '"🧠 Знаешь, что отличает людей, которые легко читают других?\n\nОни просто практикуются чаще.\n\nФизиогномика — это навык. Как английский или вождение. Без практики он не появится сам.\n\n10 разборов в месяц — это всё что нужно, чтобы начать замечать паттерны в реальной жизни.\n\nПодписка — $9/мес. Или просто попробуй ещё один разбор бесплатно 👇"\n\nКнопки: 📅 Подписка | 📸 Сделать разбор',
+    textColor: '#fff',
+  },
+  {
+    id: 'day14', x: -480, y: 440, r: 28, color: COLORS.red,
+    label: 'День 14',
+    title: 'Реактивация: День 14',
+    body: '"👋 Последнее сообщение от меня.\n\nТы заходил в бот 2 недели назад. Скорее всего что-то не зацепило — и это нормально.\n\nНо если ты работаешь с людьми — в бизнесе, команде, переговорах — умение читать характер по лицу реально меняет качество решений.\n\nНе реклама. Просто факт.\n\nЕсли захочешь попробовать — бот здесь 👇"\n\nКнопки: 📸 Попробовать ещё раз',
+    textColor: '#fff',
+  },
+  {
+    id: 'engagement_1', x: -350, y: 430, r: 28, color: COLORS.red,
+    label: 'После 1-го\nанализа',
+    title: 'Триггер: +5 минут после 1-го анализа',
+    body: '"🧠 Интересный факт о твоём разборе\n\nФизиогномика — это не гадание. Это чтение паттернов, которые формируются годами: характер, реакции, поведение в стрессе.\n\nПо твоему фото видно несколько вещей, которые влияют на твои решения прямо сейчас. Но чтобы понять как именно — нужен контекст.\n\nПройди короткий опрос (2 минуты) → получи персональный разбор под твою ситуацию 👇"\n\nКнопки: 🔍 Получить персональный разбор | ⏭ Позже',
+    textColor: '#fff',
+  },
+  {
+    id: 'engagement_3', x: -270, y: 480, r: 28, color: COLORS.red,
+    label: 'После 3-го\nанализа',
+    title: 'Триггер: сразу после 3-го анализа',
+    body: '"💡 Ты уже сделал 3 разбора.\n\nСамое интересное в физиогномике — это практика. Чем больше лиц ты анализируешь, тем лучше начинаешь читать людей в реальной жизни.\n\nС подпиской ты получаешь 10 разборов каждый месяц + закрытые материалы по чтению характера, которые я не публикую нигде публично.\n\nВсего $9 в месяц — это меньше чашки кофе."\n\nКнопки: 📅 Оформить подписку — $9/мес | ⏭ Позже',
+    textColor: '#fff',
+  },
+
+  // ── МЕНЮ ──
+  {
+    id: 'menu', x: -430, y: 70, r: 36, color: '#475569',
+    label: 'Меню',
+    title: 'Постоянное меню (ReplyKeyboard)',
+    body: 'Всегда видно внизу экрана:\n\n🏠 Главная — вернуться к /start\n💰 Баланс — статус разборов и подписки\n👥 Рефералы — реферальная программа\n🔍 Новый разбор — начать анализ\n🎬 Видео — видео о физиогномике\n\nВидео-плейлист:\n• БОЛЬШОЙ ЭКСПЕРИМЕНТ: разбор характера по лицу\n• Физиогномика: что говорит твоё лицо?\n• Скрытые черты характера по лицу',
+    textColor: '#fff',
+  },
+];
+
+// Edges: [from_id, to_id]
+const edges = [
+  ['center','onboard'],['center','analysis'],['center','monetization'],
+  ['center','castdev'],['center','reactivation'],['center','menu'],
+  // onboard branches
+  ['onboard','start_new'],['onboard','start_ref'],['onboard','start_webinar'],
+  // analysis branches
+  ['analysis','analyze_self'],['analysis','analyze_other'],['analysis','photo_processing'],
+  ['photo_processing','after_self'],['photo_processing','after_other'],
+  // monetization
+  ['monetization','payment_catalog'],['payment_catalog','payment_method'],
+  ['monetization','subscription'],['monetization','course'],['monetization','consultation'],
+  // castdev
+  ['castdev','cd_q1'],['cd_q1','cd_q2'],['cd_q2','cd_q3'],['cd_q3','cd_q4'],
+  ['cd_q4','cd_q5'],['cd_q5','cd_q6'],['cd_q6','cd_q7'],['cd_q7','cd_q8'],
+  ['cd_q8','cd_result'],
+  // reactivation
+  ['reactivation','day1'],['reactivation','day7'],['reactivation','day14'],
+  ['reactivation','engagement_1'],['reactivation','engagement_3'],
+];
+
+// ─── CANVAS SETUP ─────────────────────────────────────────────────────────────
+let W, H;
+let offsetX = 0, offsetY = 0;
+let scale = 1;
+let isDragging = false, dragStartX, dragStartY, dragOffX, dragOffY;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+// ─── PAN / ZOOM ───────────────────────────────────────────────────────────────
+canvas.addEventListener('mousedown', e => {
+  isDragging = true;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  dragOffX = offsetX;
+  dragOffY = offsetY;
+});
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  offsetX = dragOffX + (e.clientX - dragStartX);
+  offsetY = dragOffY + (e.clientY - dragStartY);
+  draw();
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const mx = e.clientX - W/2 - offsetX;
+  const my = e.clientY - H/2 - offsetY;
+  offsetX -= mx * (factor - 1);
+  offsetY -= my * (factor - 1);
+  scale *= factor;
+  scale = Math.min(Math.max(scale, 0.25), 3);
+  draw();
+}, { passive: false });
+
+// Touch support
+let lastTouchDist = null;
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    dragStartX = e.touches[0].clientX;
+    dragStartY = e.touches[0].clientY;
+    dragOffX = offsetX; dragOffY = offsetY;
+  }
+});
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isDragging) {
+    offsetX = dragOffX + (e.touches[0].clientX - dragStartX);
+    offsetY = dragOffY + (e.touches[0].clientY - dragStartY);
+    draw();
+  } else if (e.touches.length === 2) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    if (lastTouchDist) {
+      const factor = dist / lastTouchDist;
+      scale = Math.min(Math.max(scale * factor, 0.25), 3);
+      draw();
+    }
+    lastTouchDist = dist;
+  }
+}, { passive: false });
+canvas.addEventListener('touchend', () => { isDragging = false; lastTouchDist = null; });
+
+document.getElementById('btn-zoom-in').onclick  = () => { scale = Math.min(scale*1.2,3); draw(); };
+document.getElementById('btn-zoom-out').onclick = () => { scale = Math.max(scale*0.8,0.25); draw(); };
+document.getElementById('btn-reset').onclick    = () => { scale=1; offsetX=0; offsetY=0; draw(); };
+
+// ─── DRAW ─────────────────────────────────────────────────────────────────────
+function worldToScreen(x, y) {
+  return [W/2 + (x + offsetX) * scale, H/2 + (y + offsetY) * scale];
+}
+
+function drawEdge(n1, n2) {
+  const [x1,y1] = worldToScreen(n1.x, n1.y);
+  const [x2,y2] = worldToScreen(n2.x, n2.y);
+  const grad = ctx.createLinearGradient(x1,y1,x2,y2);
+  grad.addColorStop(0, n1.color + 'aa');
+  grad.addColorStop(1, n2.color + 'aa');
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  // Cubic bezier for smooth curves
+  const cpx1 = x1 + (x2-x1)*0.4;
+  const cpy1 = y1 + (y2-y1)*0.1;
+  const cpx2 = x1 + (x2-x1)*0.6;
+  const cpy2 = y1 + (y2-y1)*0.9;
+  ctx.bezierCurveTo(cpx1,cpy1,cpx2,cpy2,x2,y2);
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 1.5 * scale;
+  ctx.stroke();
+}
+
+function wrapText(text, maxWidth) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxWidth) {
+      if (line) lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawNode(n) {
+  const [cx,cy] = worldToScreen(n.x, n.y);
+  const r = n.r * scale;
+
+  // Glow
+  const glow = ctx.createRadialGradient(cx,cy,r*0.3,cx,cy,r*1.6);
+  glow.addColorStop(0, n.color + '33');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r*1.6,0,Math.PI*2);
+  ctx.fill();
+
+  // Circle
+  const grad = ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.1,cx,cy,r);
+  grad.addColorStop(0, lighten(n.color, 30));
+  grad.addColorStop(1, n.color);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fill();
+
+  // Border
+  ctx.strokeStyle = n.color;
+  ctx.lineWidth = 2 * scale;
+  ctx.stroke();
+
+  // Label
+  const fs = (n.fontSize || 12) * scale;
+  ctx.font = `${n.bold ? '700' : '600'} ${fs}px -apple-system, sans-serif`;
+  ctx.fillStyle = n.textColor || '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const lines = n.label.split('\n');
+  const lh = fs * 1.3;
+  const totalH = lh * (lines.length - 1);
+  lines.forEach((l,i) => {
+    ctx.fillText(l, cx, cy - totalH/2 + i*lh);
+  });
+}
+
+function lighten(hex, amount) {
+  const num = parseInt(hex.replace('#',''), 16);
+  const r = Math.min(255, (num>>16)+amount);
+  const g = Math.min(255, ((num>>8)&0xff)+amount);
+  const b = Math.min(255, (num&0xff)+amount);
+  return `rgb(${r},${g},${b})`;
+}
+
+const nodeMap = {};
+nodes.forEach(n => nodeMap[n.id] = n);
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+
+  // Background grid (subtle)
+  ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+  ctx.lineWidth = 1;
+  const gridStep = 60 * scale;
+  const gox = ((offsetX*scale + W/2) % gridStep + gridStep) % gridStep;
+  const goy = ((offsetY*scale + H/2) % gridStep + gridStep) % gridStep;
+  for (let x = gox - gridStep; x < W + gridStep; x += gridStep) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  for (let y = goy - gridStep; y < H + gridStep; y += gridStep) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  // Edges
+  edges.forEach(([a,b]) => {
+    const n1 = nodeMap[a], n2 = nodeMap[b];
+    if (n1 && n2) drawEdge(n1,n2);
+  });
+
+  // Nodes
+  nodes.forEach(n => drawNode(n));
+}
+
+// ─── CLICK HANDLING ───────────────────────────────────────────────────────────
+let hasDragged = false;
+canvas.addEventListener('mousedown', () => { hasDragged = false; });
+canvas.addEventListener('mousemove', () => { hasDragged = true; });
+canvas.addEventListener('click', e => {
+  if (hasDragged) return;
+  const bx = (e.clientX - W/2) / scale - offsetX;
+  const by = (e.clientY - H/2) / scale - offsetY;
+  for (const n of nodes) {
+    const dist = Math.hypot(bx - n.x, by - n.y);
+    if (dist <= n.r) {
+      showPopup(n);
+      return;
+    }
+  }
+});
+
+canvas.addEventListener('touchend', e => {
+  if (!isDragging) return;
+  const t = e.changedTouches[0];
+  const bx = (t.clientX - W/2) / scale - offsetX;
+  const by = (t.clientY - H/2) / scale - offsetY;
+  for (const n of nodes) {
+    const dist = Math.hypot(bx - n.x, by - n.y);
+    if (dist <= n.r) { showPopup(n); return; }
+  }
+});
+
+// Cursor change on hover
+canvas.addEventListener('mousemove', e => {
+  const bx = (e.clientX - W/2) / scale - offsetX;
+  const by = (e.clientY - H/2) / scale - offsetY;
+  const hit = nodes.some(n => Math.hypot(bx-n.x,by-n.y)<=n.r);
+  canvas.style.cursor = hit ? 'pointer' : (isDragging ? 'grabbing' : 'grab');
+});
+
+// ─── POPUP ────────────────────────────────────────────────────────────────────
+function showPopup(node) {
+  document.getElementById('popup-title').textContent = node.title;
+  document.getElementById('popup-body').textContent  = node.body;
+  document.getElementById('popup-title').style.borderColor = node.color;
+  document.getElementById('popup-title').style.color = node.color;
+  document.getElementById('popup').style.display  = 'block';
+  document.getElementById('overlay').style.display = 'block';
+}
+function hidePopup() {
+  document.getElementById('popup').style.display  = 'none';
+  document.getElementById('overlay').style.display = 'none';
+}
+document.getElementById('popup-close').onclick = hidePopup;
+document.getElementById('overlay').onclick = hidePopup;
+document.addEventListener('keydown', e => { if (e.key==='Escape') hidePopup(); });
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+// Animate nodes appearing
+let animProgress = 0;
+function animateIn() {
+  animProgress = Math.min(animProgress + 0.04, 1);
+  // scale effect via globalAlpha
+  ctx.save();
+  resize();
+  ctx.restore();
+  if (animProgress < 1) requestAnimationFrame(animateIn);
+}
+
+resize();
+</script>
+</body>
+</html>
